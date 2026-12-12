@@ -2,24 +2,96 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#fdf6ec">
 <link rel="icon" href="data:,">
 <title>Storybooks</title>
 <style>
-:root{--bg:#fdf6ec;--ink:#3b2f29;--muted:#8a766a;--accent:#e2623f}
-@media (prefers-color-scheme:dark){:root{--bg:#1c1713;--ink:#f6ece1;--muted:#b7a393;--accent:#f0805c}}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;text-align:center}
-svg{width:64px;height:64px;color:var(--accent)}
-h1{margin:12px 0 6px;font:600 2rem/1.15 "Iowan Old Style",Palatino,Georgia,serif}
-p{margin:0;color:var(--muted);max-width:28ch}
+:root{--bg:#fdf6ec;--card:#fffaf2;--ink:#3b2f29;--muted:#8a766a;--accent:#e2623f;--track:#ecdcc8;--shadow:0 12px 32px rgba(110,70,40,.16)}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1713;--card:#281f19;--ink:#f6ece1;--muted:#b7a393;--accent:#f0805c;--track:#3f342b;--shadow:0 12px 32px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{width:min(100%,520px);align-self:flex-start;padding:26px 20px 20px;border-radius:28px;background:var(--card);box-shadow:var(--shadow)}
+header{text-align:center}
+.mark{width:56px;height:56px;color:var(--accent)}
+h1{margin:6px 0 4px;font:600 clamp(1.7rem,7vw,2.3rem)/1.15 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.sub{margin:0;color:var(--muted)}
+#find{display:block;width:100%;margin:20px 0 12px;padding:12px 16px;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--track);border-radius:99px;-webkit-appearance:none;appearance:none}
+#find:focus{outline:none;border-color:var(--accent)}
+#list{list-style:none;margin:0;padding:0 4px 0 0;max-height:min(60vh,520px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-color:var(--track) transparent}
+#list li+li{margin-top:8px}
+#list a{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;border:2px solid var(--track);color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+#list a:hover,#list a:focus-visible{border-color:var(--accent);outline:none}
+#list a:active{transform:scale(.99)}
+.dot{flex:none;width:40px;height:40px;border-radius:50%;background:var(--accent);display:grid;place-items:center}
+.dot svg{width:18px;height:18px;fill:#fff;margin-left:2px}
+.txt{min-width:0}
+.t{display:block;font:600 1.1rem/1.25 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;overflow-wrap:anywhere}
+.r{display:block;margin-top:2px;font-size:.88rem;color:var(--muted)}
+.note{margin:16px 0 4px;text-align:center;color:var(--muted)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 18c-6-4-14-5-22-4v32c8-1 16 0 22 4 6-4 14-5 22-4V14c-8-1-16 0-22 4z" fill="currentColor" opacity=".18"/><path d="M32 18v32M10 14v32c8-1 16 0 22 4M54 14v32c-8-1-16 0-22 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<header>
+<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 18c-6-4-14-5-22-4v32c8-1 16 0 22 4 6-4 14-5 22-4V14c-8-1-16 0-22 4z" fill="currentColor" opacity=".18"/><path d="M32 18v32M10 14v32c8-1 16 0 22 4M54 14v32c-8-1-16 0-22 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <h1>Storybooks</h1>
-<p>Scan the sticker inside a book to hear it read aloud.</p>
+<p class="sub">Pick a story to hear it read aloud.</p>
+</header>
+<input id="find" type="search" placeholder="Search stories" aria-label="Search stories" autocomplete="off" hidden>
+<ul id="list" aria-label="Stories"></ul>
+<p id="note" class="note">Loading stories&hellip;</p>
 </main>
+<script>
+(function () {
+  var list = document.getElementById('list'), note = document.getElementById('note'), find = document.getElementById('find');
+  var books = [];
+  var PLAY = 'http://www.w3.org/2000/svg';
+
+  function row(b) {
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = 'b/' + encodeURIComponent(b.id) + '/';
+    var dot = document.createElement('span'); dot.className = 'dot';
+    var svg = document.createElementNS(PLAY, 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS(PLAY, 'path'); p.setAttribute('d', 'M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z');
+    svg.appendChild(p); dot.appendChild(svg);
+    var txt = document.createElement('span'); txt.className = 'txt';
+    var t = document.createElement('span'); t.className = 't'; t.textContent = b.title || 'Story';
+    txt.appendChild(t);
+    if (b.reader) { var r = document.createElement('span'); r.className = 'r'; r.textContent = 'Read by ' + b.reader; txt.appendChild(r); }
+    a.appendChild(dot); a.appendChild(txt); li.appendChild(a);
+    return li;
+  }
+
+  function render() {
+    var q = find.value.trim().toLowerCase();
+    var shown = books.filter(function (b) {
+      return !q || (b.title || '').toLowerCase().indexOf(q) >= 0 || (b.reader || '').toLowerCase().indexOf(q) >= 0;
+    });
+    list.textContent = '';
+    shown.forEach(function (b) { list.appendChild(row(b)); });
+    note.hidden = shown.length > 0;
+    if (!shown.length) note.textContent = books.length ? 'No stories match that search.' : 'No stories yet. Check back soon!';
+  }
+
+  find.addEventListener('input', render);
+
+  fetch('books.json', { cache: 'no-cache' }).then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(function (m) {
+    books = (m && Array.isArray(m.books) ? m.books : []).slice().sort(function (a, b) {
+      return (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base', numeric: true });
+    });
+    find.hidden = books.length < 8;
+    render();
+  }).catch(function () {
+    note.textContent = 'Could not load the story list. Please try again in a moment.';
+  });
+})();
+</script>
+<noscript><p class="note">This page needs JavaScript to show the story list.</p></noscript>
 </body>
 </html>
