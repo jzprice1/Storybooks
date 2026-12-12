@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Storybooks admin</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Storybooks</h1>
+    <p class="sub">Add a recording. Get a page and a sticker.</p>
+  </div>
+  <div class="site" title="Where your QR codes point">
+    <span class="lbl">Stickers point to</span>
+    <span id="sitePill" class="pill"></span>
+  </div>
+</header>
+
+<div id="siteWarn" class="banner" hidden></div>
+
+<main>
+  <details id="settings" class="panel">
+    <summary>GitHub connection <span id="connState" class="state"></span></summary>
+    <form id="cfgForm" class="grid" autocomplete="off">
+      <label>GitHub username <input id="cfgOwner" spellcheck="false" autocapitalize="off"></label>
+      <label>Repository <input id="cfgRepo" spellcheck="false" autocapitalize="off"></label>
+      <label>Branch <input id="cfgBranch" spellcheck="false" autocapitalize="off"></label>
+      <label class="wide">Access token
+        <input id="cfgToken" type="password" spellcheck="false" autocomplete="off" placeholder="github_pat_…">
+        <small>Fine-grained token for this one repo, with Contents: Read and write. Stored only in this browser.</small>
+      </label>
+      <label class="wide">Site address <small>(optional; leave blank to use the address of this page)</small>
+        <input id="cfgSite" spellcheck="false" autocapitalize="off" placeholder="https://yourdomain.com">
+      </label>
+      <div class="wide actions">
+        <button type="submit" class="primary">Save &amp; test connection</button>
+        <span id="cfgMsg" class="msg" role="status"></span>
+      </div>
+    </form>
+  </details>
+
+  <section class="panel">
+    <h2>Add recordings</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="files" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.webm,.flac">
+      <span><strong>Choose audio files</strong> or drop them here</span>
+      <small>MP3 or M4A work everywhere. Voice Memos (.m4a) are perfect.</small>
+    </label>
+    <ul id="queue" class="queue"></ul>
+    <div class="actions">
+      <button id="publish" class="primary act" disabled>Publish</button>
+      <button id="clearQueue" class="ghost act" hidden>Clear list</button>
+    </div>
+  </section>
+
+  <section id="status" class="panel" aria-live="polite" hidden></section>
+
+  <section class="panel">
+    <div class="lib-head">
+      <h2>Library <span id="count" class="muted"></span></h2>
+      <div class="tools">
+        <button id="refresh" class="ghost act">Refresh</button>
+        <button id="rebuild" class="ghost act" title="Re-create every book page from books.json">Rebuild pages</button>
+        <button id="printBtn" class="primary act">Print stickers</button>
+      </div>
+    </div>
+    <p id="libErr" class="error" hidden></p>
+    <ul id="library" class="library"></ul>
+    <p id="empty" class="muted">Nothing here yet. Add your first recording above.</p>
+  </section>
+</main>
+
+<dialog id="qrDlg">
+  <form class="dlg" method="dialog">
+    <h2 id="qrTitle"></h2>
+    <div id="qrBox" class="qrbox"></div>
+    <p id="qrUrl" class="url"></p>
+    <div class="btnrow">
+      <button type="button" id="qrPng" class="primary">Download PNG</button>
+      <button type="button" id="qrSvg">Download SVG</button>
+      <button type="button" id="qrCopy">Copy link</button>
+    </div>
+    <div class="btnrow end"><button value="close">Close</button></div>
+  </form>
+</dialog>
+
+<dialog id="editDlg">
+  <form class="dlg" id="editForm" method="dialog">
+    <h2>Edit book</h2>
+    <label>Title <input id="editTitle" required></label>
+    <label>Read by <input id="editReader" placeholder="Optional"></label>
+    <p class="muted">The link and sticker stay exactly the same.</p>
+    <div class="btnrow end">
+      <button type="button" id="editCancel">Cancel</button>
+      <button class="primary" value="ok">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="printDlg">
+  <form class="dlg" id="printForm" method="dialog">
+    <h2>Print stickers</h2>
+    <p id="printWhat" class="muted"></p>
+    <label>Size
+      <select id="printSize">
+        <option value="2.5">2.5 cm (small)</option>
+        <option value="3" selected>3 cm</option>
+        <option value="4">4 cm</option>
+        <option value="5">5 cm (large)</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="printLabels" checked> Show the title under each code</label>
+    <label class="check"><input type="checkbox" id="printGuides" checked> Light cut guides</label>
+    <p class="muted">In the print dialog choose "Actual size" (100%) so the codes keep their size.</p>
+    <div class="btnrow end">
+      <button type="button" id="printCancel">Cancel</button>
+      <button class="primary" value="go">Open print sheet</button>
+    </div>
+  </form>
+</dialog>
+
+<input type="file" id="replaceInput" hidden accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.webm,.flac">
+<div id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p class="banner">This page needs JavaScript.</p></noscript>
+<script src="vendor/qrcode.js"></script>
+<script src="lib.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
