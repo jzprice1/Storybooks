@@ -2,14 +2,6 @@
   "version": 1,
   "books": [
     {
-      "id": "v5w89",
-      "title": "Test Audio",
-      "reader": "Jordan",
-      "audio": "audio/v5w89.m4a",
-      "added": "2026-12-11",
-      "bytes": 68235
-    },
-    {
       "id": "5yfev",
       "title": "New Recording 8",
       "reader": "Jordan",
